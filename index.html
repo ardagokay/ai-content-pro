@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Pro | Akıllı İçerik Üretici - Arda Gökay</title>
+    <meta name="description" content="Arda Gökay tarafından geliştirilen yapay zeka destekli içerik üretici - Metin, görsel, ses ve kod üretimi">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --secondary: #06D6A0;
+            --accent: #F59E0B;
+            --dark: #1F2937;
+            --darker: #111827;
+            --light: #F9FAFB;
+            --text: #E5E7EB;
+            --text-secondary: #9CA3AF;
+            --gradient: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+            --gradient-accent: linear-gradient(45deg, #8B5CF6, #06D6A0, #F59E0B);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(139, 92, 246, 0.3);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            position: relative;
+        }
+
+        .hero-content {
+            flex: 1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 4rem 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* Tab System */
+        .tab-system {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .tab-headers {
+            display: flex;
+            background: rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-header {
+            flex: 1;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-header.active {
+            background: rgba(255, 255, 255, 0.12);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-header:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2.5rem;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-select, .form-input, .form-textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .length-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .length-option {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .length-option:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .length-option.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Output Panel */
+        .output-panel {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            min-height: 600px;
+            position: relative;
+        }
+
+        .output-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 4rem 2rem;
+        }
+
+        .output-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .output-content {
+            display: none;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .generated-text {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .generated-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 0;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 4rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2.5rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* User System */
+        .user-system {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .user-btn {
+            padding: 0.8rem 1.5rem;
+            border: 1px solid var(--primary);
+            background: transparent;
+            color: var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-btn:hover {
+            background: var(--primary);
+        }
+
+        /* Content Library */
+        .content-library {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .library-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Analytics */
+        .analytics {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 3rem 0 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .creator-credit {
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+            margin-top: 1rem;
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        /* Animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .tab-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    AI Content Pro
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#home">Ana Sayfa</a></li>
+                    <li><a href="#generator">İçerik Üret</a></li>
+                    <li><a href="#features">Özellikler</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1>AI Content Pro ile <span class="gradient-text">Sınırsız İçerik</span></h1>
+                <p>Arda Gökay tarafından geliştirilen yapay zeka destekli içerik üretim platformu. Metin, görsel, ses ve kod üretimi tek platformda!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content" id="generator">
+        <div class="container">
+            <!-- User System -->
+            <div class="user-system">
+                <h3 style="text-align: center; margin-bottom: 1rem;">Hoş Geldiniz! - Arda Gökay AI Platformu</h3>
+                <div class="user-actions">
+                    <button class="user-btn" onclick="showRegister()">
+                        <i class="fas fa-user-plus"></i> Kayıt Ol
+                    </button>
+                    <button class="user-btn" onclick="showLogin()">
+                        <i class="fas fa-sign-in-alt"></i> Giriş Yap
+                    </button>
+                    <button class="user-btn" onclick="showProfile()">
+                        <i class="fas fa-user"></i> Profilim
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <!-- Input Panel with Tabs -->
+                <div class="tab-system">
+                    <div class="tab-headers">
+                        <div class="tab-header active" data-tab="text">📝 Metin Üret</div>
+                        <div class="tab-header" data-tab="image">🖼️ Görsel Üret</div>
+                        <div class="tab-header" data-tab="voice">🎵 Ses Üret</div>
+                        <div class="tab-header" data-tab="code">💻 Kod Üret</div>
+                    </div>
+
+                    <!-- Text Generation Tab -->
+                    <div class="tab-content active" id="text-tab">
+                        <h3 class="panel-title">
+                            <i class="fas fa-text-height"></i>
+                            Metin İçerik Üretimi
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="contentType"><i class="fas fa-list"></i> İçerik Türü</label>
+                            <select id="contentType" class="form-select">
+                                <option value="blog">Blog Yazısı</option>
+                                <option value="article">Makale</option>
+                                <option value="social">Sosyal Medya Gönderisi</option>
+                                <option value="email">E-posta</option>
+                                <option value="ad">Reklam Metni</option>
+                                <option value="product">Ürün Açıklaması</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contentTopic"><i class="fas fa-lightbulb"></i> Konu/Başlık</label>
+                            <input type="text" id="contentTopic" class="form-input" placeholder="Örn: Yapay Zeka'nın Geleceği">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contentKeywords"><i class="fas fa-tags"></i> Anahtar Kelimeler</label>
+                            <input type="text" id="contentKeywords" class="form-input" placeholder="Örn: AI, machine learning, teknoloji">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-ruler"></i> İçerik Uzunluğu</label>
+                            <div class="length-selector">
+                                <div class="length-option active" data-length="short">Kısa</div>
+                                <div class="length-option" data-length="medium">Orta</div>
+                                <div class="length-option" data-length="long">Uzun</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contentTone"><i class="fas fa-palette"></i> Ton/Mood</label>
+                            <select id="contentTone" class="form-select">
+                                <option value="professional">Profesyonel</option>
+                                <option value="casual">Günlük</option>
+                                <option value="friendly">Arkadaşça</option>
+                                <option value="enthusiastic">Coşkulu</option>
+                                <option value="formal">Resmi</option>
+                            </select>
+                        </div>
+
+                        <button class="generate-btn" onclick="generateContent('text')">
+                            <i class="fas fa-bolt"></i>
+                            Metin Üret
+                        </button>
+                    </div>
+
+                    <!-- Image Generation Tab -->
+                    <div class="tab-content" id="image-tab">
+                        <h3 class="panel-title">
+                            <i class="fas fa-image"></i>
+                            AI Görsel Üretimi
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="imagePrompt"><i class="fas fa-paint-brush"></i> Görsel Açıklaması</label>
+                            <textarea id="imagePrompt" class="form-textarea" placeholder="Oluşturmak istediğiniz görseli detaylı şekilde açıklayın..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imageStyle"><i class="fas fa-palette"></i> Sanat Stili</label>
+                            <select id="imageStyle" class="form-select">
+                                <option value="realistic">Realistik</option>
+                                <option value="digital-art">Dijital Sanat</option>
+                                <option value="anime">Anime</option>
+                                <option value="photographic">Fotoğrafik</option>
+                                <option value="3d">3D Render</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imageSize"><i class="fas fa-expand"></i> Görsel Boyutu</label>
+                            <select id="imageSize" class="form-select">
+                                <option value="512x512">Küçük (512x512)</option>
+                                <option value="768x768">Orta (768x768)</option>
+                                <option value="1024x1024">Büyük (1024x1024)</option>
+                            </select>
+                        </div>
+
+                        <button class="generate-btn" onclick="generateContent('image')">
+                            <i class="fas fa-magic"></i>
+                            Görsel Üret
+                        </button>
+                    </div>
+
+                    <!-- Voice Generation Tab -->
+                    <div class="tab-content" id="voice-tab">
+                        <h3 class="panel-title">
+                            <i class="fas fa-microphone"></i>
+                            AI Ses Üretimi
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="voiceText"><i class="fas fa-text-height"></i> Seslendirilecek Metin</label>
+                            <textarea id="voiceText" class="form-textarea" placeholder="Sese dönüştürmek istediğiniz metni yazın..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="voiceType"><i class="fas fa-user"></i> Ses Tipi</label>
+                            <select id="voiceType" class="form-select">
+                                <option value="male1">Erkek Ses 1</option>
+                                <option value="male2">Erkek Ses 2</option>
+                                <option value="female1">Kadın Ses 1</option>
+                                <option value="female2">Kadın Ses 2</option>
+                                <option value="child">Çocuk Ses</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="voiceSpeed"><i class="fas fa-tachometer-alt"></i> Konuşma Hızı</label>
+                            <select id="voiceSpeed" class="form-select">
+                                <option value="slow">Yavaş</option>
+                                <option value="normal">Normal</option>
+                                <option value="fast">Hızlı</option>
+                            </select>
+                        </div>
+
+                        <button class="generate-btn" onclick="generateContent('voice')">
+                            <i class="fas fa-volume-up"></i>
+                            Ses Üret
+                        </button>
+                    </div>
+
+                    <!-- Code Generation Tab -->
+                    <div class="tab-content" id="code-tab">
+                        <h3 class="panel-title">
+                            <i class="fas fa-code"></i>
+                            AI Kod Üretimi
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="codeDescription"><i class="fas fa-terminal"></i> Kod Açıklaması</label>
+                            <textarea id="codeDescription" class="form-textarea" placeholder="Yapmak istediğinizi detaylı şekilde açıklayın..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="codeLanguage"><i class="fas fa-laptop-code"></i> Programlama Dili</label>
+                            <select id="codeLanguage" class="form-select">
+                                <option value="html">HTML/CSS</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="python">Python</option>
+                                <option value="php">PHP</option>
+                                <option value="java">Java</option>
+                                <option value="csharp">C#</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="codeComplexity"><i class="fas fa-cog"></i> Kod Karmaşıklığı</label>
+                            <select id="codeComplexity" class="form-select">
+                                <option value="simple">Basit</option>
+                                <option value="medium">Orta</option>
+                                <option value="complex">Karmaşık</option>
+                            </select>
+                        </div>
+
+                        <button class="generate-btn" onclick="generateContent('code')">
+                            <i class="fas fa-code-branch"></i>
+                            Kod Üret
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Panel -->
+                <div class="output-panel">
+                    <h2 class="panel-title">
+                        <i class="fas fa-file-alt"></i>
+                        Üretilen İçerik
+                    </h2>
+                    
+                    <div class="output-placeholder" id="outputPlaceholder">
+                        <i class="fas fa-robot"></i>
+                        <h3>İçerik Burada Görünecek</h3>
+                        <p>Sol taraftaki sekmelerden birini seçip içerik üret butonuna tıklayın</p>
+                    </div>
+
+                    <div class="output-content" id="outputContent">
+                        <div class="output-header">
+                            <h3 id="outputTitle">İçerik Başlığı</h3>
+                            <div class="output-actions">
+                                <button class="action-btn" onclick="copyContent()">
+                                    <i class="fas fa-copy"></i> Kopyala
+                                </button>
+                                <button class="action-btn" onclick="downloadContent()">
+                                    <i class="fas fa-download"></i> İndir
+                                </button>
+                                <button class="action-btn" onclick="saveToLibrary()">
+                                    <i class="fas fa-save"></i> Kaydet
+                                </button>
+                            </div>
+                        </div>
+                        <div class="generated-text" id="generatedText">
+                            Üretilen içerik burada görünecek...
+                        </div>
+                        <img id="generatedImage" class="generated-image" style="display: none;">
+                        <audio id="generatedAudio" class="audio-player" controls style="display: none;"></audio>
+                    </div>
+
+                    <!-- Content Library -->
+                    <div class="content-library" style="margin-top: 2rem;">
+                        <h4><i class="fas fa-book"></i> İçerik Kütüphanem - Arda Gökay</h4>
+                        <div class="library-grid" id="contentLibrary">
+                            <div class="library-item">
+                                <strong>Hoş Geldiniz!</strong>
+                                <p>Ürettiğiniz içerikler burada saklanacak</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics -->
+                    <div class="analytics">
+                        <h4><i class="fas fa-chart-bar"></i> İstatistiklerim - Arda Gökay</h4>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-number" id="totalContents">0</div>
+                                <div>Toplam İçerik</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="wordsGenerated">0</div>
+                                <div>Kelime</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="timeSaved">0</div>
+                                <div>Dakika Tasarrufu</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Neden AI Content Pro?</h2>
+            <p class="section-subtitle">Arda Gökay tarafından geliştirilen kapsamlı AI çözüm platformu</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-text-height"></i>
+                    </div>
+                    <h3>Akıllı Metin Üretimi</h3>
+                    <p>Blog, makale, sosyal medya içerikleri ve daha fazlası için gelişmiş AI metin üretimi</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <h3>Görsel Oluşturma</h3>
+                    <p>Metin açıklamalarından yüksek kaliteli görseller oluşturun. Her stil için optimize edilmiş</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <h3>Ses Sentezleme</h3>
+                    <p>Metinleri doğal insan sesine dönüştürün. Farklı ses tipleri ve hız seçenekleri</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>Kod Üretimi</h3>
+                    <p>Açıklamalardan otomatik kod yazın. HTML, JavaScript, Python ve daha fazlası</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-save"></i>
+                    </div>
+                    <h3>İçerik Kütüphanesi</h3>
+                    <p>Ürettiğiniz tüm içerikleri güvenle saklayın. Kolay erişim ve yönetim</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Detaylı Analitik</h3>
+                    <p>Kullanım istatistiklerinizi takip edin. Üretkenliğinizi ölçün ve optimize edin</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 AI Content Pro. Tüm hakları saklıdır.</p>
+            <span class="creator-credit">Created by Arda Gökay - Advanced AI Content Generation Platform</span>
+            <p style="margin-top: 1rem; color: var(--text-secondary);">Metin, Görsel, Ses ve Kod Üretimi | Tek Platform</p>
+        </div>
+    </footer>
+
+    <script>
+        // Loading screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 2000);
+        });
+
+        // Tab System
+        const tabHeaders = document.querySelectorAll('.tab-header');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const tabId = header.getAttribute('data-tab');
+                
+                // Remove active class from all headers and contents
+                tabHeaders.forEach(h => h.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked header and corresponding content
+                header.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        // Length selector
+        const lengthOptions = document.querySelectorAll('.length-option');
+        lengthOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                lengthOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+            });
+        });
+
+        // Generate content function
+        function generateContent(type) {
+            let prompt, title;
+
+            switch(type) {
+                case 'text':
+                    const topic = document.getElementById('contentTopic').value;
+                    if (!topic.trim()) {
+                        alert('Lütfen bir konu/başlık girin!');
+                        return;
+                    }
+                    prompt = generateTextPrompt();
+                    title = `Metin: ${topic}`;
+                    break;
+                
+                case 'image':
+                    const imagePrompt = document.getElementById('imagePrompt').value;
+                    if (!imagePrompt.trim()) {
+                        alert('Lütfen görsel açıklaması girin!');
+                        return;
+                    }
+                    prompt = imagePrompt;
+                    title = `Görsel: ${imagePrompt.substring(0, 30)}...`;
+                    break;
+                
+                case 'voice':
+                    const voiceText = document.getElementById('voiceText').value;
+                    if (!voiceText.trim()) {
+                        alert('Lütfen seslendirilecek metni girin!');
+                        return;
+                    }
+                    prompt = voiceText;
+                    title = `Ses: ${voiceText.substring(0, 30)}...`;
+                    break;
+                
+                case 'code':
+                    const codeDesc = document.getElementById('codeDescription').value;
+                    if (!codeDesc.trim()) {
+                        alert('Lütfen kod açıklaması girin!');
+                        return;
+                    }
+                    prompt = codeDesc;
+                    title = `Kod: ${codeDesc.substring(0, 30)}...`;
+                    break;
+            }
+
+            // Show loading state
+            const generateBtn = document.querySelector('.tab-content.active .generate-btn');
+            const originalText = generateBtn.innerHTML;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Üretiliyor...';
+            generateBtn.disabled = true;
+
+            // Simulate AI processing
+            setTimeout(() => {
+                const content = generateAIContent(type, prompt);
+                
+                // Display content
+                document.getElementById('outputPlaceholder').style.display = 'none';
+                document.getElementById('outputContent').style.display = 'block';
+                document.getElementById('outputTitle').textContent = title;
+                
+                // Show appropriate content type
+                document.getElementById('generatedText').style.display = 'block';
+                document.getElementById('generatedImage').style.display = 'none';
+                document.getElementById('generatedAudio').style.display = 'none';
+
+                if (type === 'image') {
+                    document.getElementById('generatedText').style.display = 'none';
+                    document.getElementById('generatedImage').style.display = 'block';
+                    document.getElementById('generatedImage').src = content;
+                } else if (type === 'voice') {
+                    document.getElementById('generatedText').style.display = 'none';
+                    document.getElementById('generatedAudio').style.display = 'block';
+                    document.getElementById('generatedAudio').src = content;
+                } else {
+                    document.getElementById('generatedText').textContent = content;
+                }
+                
+                // Reset button
+                generateBtn.innerHTML = originalText;
+                generateBtn.disabled = false;
+
+                // Update analytics
+                updateAnalytics(type, content);
+                
+                // Add fade-in animation
+                document.getElementById('outputContent').classList.add('fade-in');
+            }, 3000);
+        }
+
+        function generateTextPrompt() {
+            const type = document.getElementById('contentType').value;
+            const topic = document.getElementById('contentTopic').value;
+            const keywords = document.getElementById('contentKeywords').value;
+            const tone = document.getElementById('contentTone').value;
+            const length = document.querySelector('.length-option.active').dataset.length;
+
+            return `${type} about ${topic} ${keywords ? `using keywords: ${keywords}` : ''} in ${tone} tone, ${length} length`;
+        }
+
+        function generateAIContent(type, prompt) {
+            const contents = {
+                text: `# ${document.getElementById('contentTopic').value}
+
+## Giriş
+${document.getElementById('contentTopic').value} konusu, günümüzün en önemli gelişmelerinden biridir. Arda Gökay AI platformu ile oluşturulan bu içerik, konuyu kapsamlı şekilde ele alıyor.
+
+## Ana Bölüm
+${document.getElementById('contentTopic').value} alanındaki gelişmeler inanılmaz bir hızla ilerliyor. ${document.getElementById('contentKeywords').value ? `${document.getElementById('contentKeywords').value} gibi teknolojiler` : 'Yeni teknolojiler'} sayesinde sektörde devrim yaşanıyor.
+
+### Önemli Noktalar
+• Verimlilikte artış
+• Maliyetlerde azalma
+• Kullanıcı deneyiminde iyileşme
+• İnovasyon fırsatları
+
+## Sonuç
+${document.getElementById('contentTopic').value} konusundaki gelişmeleri takip etmek ve doğru stratejilerle ilerlemek büyük önem taşıyor. Arda Gökay AI çözümleri ile bu süreçte yanınızdayız.`,
+
+                image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=500&h=500&fit=crop&crop=center',
+                
+                voice: 'https://www.soundjay.com/button/beep-07.wav',
+                
+                code: `// Arda Gökay AI Kod Üretici Tarafından Oluşturuldu
+function ${camelCase(document.getElementById('codeDescription').value.split(' ')[0])}() {
+    // ${document.getElementById('codeDescription').value}
+    console.log("AI tarafından üretilen kod çalışıyor!");
+    
+    // Temel fonksiyon
+    const result = processData();
+    return result;
+}
+
+function processData() {
+    // Veri işleme mantığı
+    return {
+        success: true,
+        message: "İşlem başarıyla tamamlandı",
+        timestamp: new Date().toISOString()
+    };
+}
+
+// Kullanım
+${camelCase(document.getElementById('codeDescription').value.split(' ')[0])}();`
+            };
+
+            return contents[type] || `İçerik türü bulunamadı: ${type}`;
+        }
+
+        function camelCase(str) {
+            return str.replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => {
+                return index === 0 ? word.toLowerCase() : word.toUpperCase();
+            }).replace(/\s+/g, '');
+        }
+
+        // Analytics
+        function updateAnalytics(type, content) {
+            // Update total contents
+            const totalContents = document.getElementById('totalContents');
+            totalContents.textContent = parseInt(totalContents.textContent) + 1;
+
+            // Update words generated
+            if (type === 'text' || type === 'code') {
+                const words = content.split(/\s+/).length;
+                const wordsGenerated = document.getElementById('wordsGenerated');
+                wordsGenerated.textContent = parseInt(wordsGenerated.textContent) + words;
+            }
+
+            // Update time saved (estimate)
+            const timeSaved = document.getElementById('timeSaved');
+            timeSaved.textContent = parseInt(timeSaved.textContent) + 15;
+        }
+
+        // Content actions
+        function copyContent() {
+            const text = document.getElementById('generatedText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('İçerik panoya kopyalandı! - Arda Gökay AI');
+            });
+        }
+
+        function downloadContent() {
+            const text = document.getElementById('generatedText').textContent;
+            const title = document.getElementById('outputTitle').textContent;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${title}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function saveToLibrary() {
+            const title = document.getElementById('outputTitle').textContent;
+            const content = document.getElementById('generatedText').textContent;
+            
+            const library = document.getElementById('contentLibrary');
+            const newItem = document.createElement('div');
+            newItem.className = 'library-item';
+            newItem.innerHTML = `
+                <strong>${title}</strong>
+                <p>${content.substring(0, 50)}...</p>
+                <small>Arda Gökay AI - ${new Date().toLocaleDateString()}</small>
+            `;
+            
+            library.appendChild(newItem);
+            alert('İçerik kütüphaneye kaydedildi! - Arda Gökay');
+        }
+
+        // User system functions
+        function showRegister() {
+            alert('Kayıt Sistemi - Arda Gökay AI Platformu\n\nBu özellik premium sürümde aktif olacaktır.');
+        }
+
+        function showLogin() {
+            alert('Giriş Sistemi - Arda Gökay AI Platformu\n\nDemo modunda otomatik giriş yapıldı.');
+        }
+
+        function showProfile() {
+            alert('Profil Bilgileri - Arda Gökay AI Platformu\n\nKullanıcı: Demo User\nPlan: Premium Demo\nİçerik Üretim Limiti: Sınırsız');
+        }
+
+        // Add sample content on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('contentTopic').value = 'Yapay Zeka ve Gelecek';
+                document.getElementById('contentKeywords').value = 'AI, machine learning, teknoloji';
+                document.getElementById('imagePrompt').value = 'Geleceğin şehirlerinde yapay zeka teknolojileri';
+                document.getElementById('voiceText').value = 'Arda Gökay AI platformuna hoş geldiniz. Bu ses yapay zeka tarafından üretilmiştir.';
+                document.getElementById('codeDescription').value = 'Kullanıcı giriş sistemi için JavaScript kodu';
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
